@@ -1,0 +1,41 @@
+flowchart TD
+    A["Raw byte / Unicode stream<br/>(en, hi, ar, ru, zh, ja, ko, ta, mixed)"] --> B["LocalStateMixer<br/>(conv stack, shared across all variants)"]
+
+    B --> C{"StructureFormer<br/>variant under test"}
+    C -->|"control"| C1["FixedPatchFormer<br/>fixed-width patches"]
+    C -->|"E0 reproduction"| C2["EntropyPatchFormer<br/>BLT-style entropy patches"]
+    C -->|"primary H1 candidate"| C3["SoftBoundaryFormer<br/>learned soft boundaries"]
+    C -->|"alt H1 candidate"| C4["RecursiveMergeFormer<br/>learned recursive merge"]
+
+    C1 --> D["Structures z_i<br/>(content, span, uncertainty, importance)"]
+    C2 --> D
+    C3 --> D
+    C4 --> D
+
+    D --> E["ByteLMHead<br/>(shared, surface prediction L_surface)"]
+    E --> F["Predicted next byte(s)"]
+
+    D -.-> G["boundary_probs()"]
+    F --> H1m["bits_per_byte"]
+    E --> H2m["activated_flops (FlopCounter)"]
+    G --> H3m["boundary_stability<br/>(clean vs. perturbed input)"]
+    D --> H4m["structural_generalization_efficiency"]
+    D --> H5m["compositional_generalization_ratio<br/>(seen vs unseen combos)"]
+    D --> H6m["language_parity<br/>(per-script normalized score)"]
+
+    H1m --> I{"gate_check.py<br/>vs pre-registered<br/>configs/e1_structure_former.yaml"}
+    H2m --> I
+    H3m --> I
+    H4m --> I
+    H5m --> I
+    H6m --> I
+
+    I -->|"PASS"| J["Proceed to E2<br/>(structural routing)"]
+    I -->|"FAIL"| K["Stop — do not build<br/>routing/memory/control<br/>(section 11 stopping rule)"]
+
+    subgraph E0["E0 reproduction gate (must clear first)"]
+        L1["BLTBaseline"]
+        L2["HNetBaseline"]
+    end
+    L1 -.->|"parity bar for bits_per_byte"| I
+    L2 -.->|"parity bar (Hindi stress test)"| I

@@ -1,0 +1,44 @@
+experiment: E1_structure_former
+hypothesis: H1_learned_computational_units
+
+data:
+  corpora: [en, hi, ar, ru, zh, ja, ko, ta, mixed_code_math]
+  stream: raw_bytes_unicode
+  max_seq_bytes: 8192
+
+variants:
+  - name: fixed_patch
+    module: lsm.structure_formers.fixed_patch.FixedPatchFormer
+    params: {patch_size: 8}
+  - name: entropy_patch
+    module: lsm.structure_formers.entropy_patch.EntropyPatchFormer
+    params: {entropy_threshold: auto}
+  - name: soft_boundary
+    module: lsm.structure_formers.soft_boundary.SoftBoundaryFormer
+    params: {min_span: 1, max_span: 64}
+  - name: recursive_merge
+    module: lsm.structure_formers.recursive_merge.RecursiveMergeFormer
+    params: {max_merge_depth: 3}
+
+baseline_e0:
+  module: lsm.baselines.blt_baseline.BLTBaseline
+
+compute_budget:
+  match_on: active_flops   # all variants trained/evaluated at equal active FLOPs
+  train_steps: 100000
+
+metrics:
+  - bits_per_byte
+  - activated_flops
+  - boundary_stability
+  - structural_generalization_efficiency
+  - compositional_generalization_ratio
+  - language_parity
+
+# Pre-registered stopping rule (fill in numeric values BEFORE reading results)
+gate:
+  parity_metric: bits_per_byte
+  parity_margin: 0.0            # must be <= strongest reproduced E0 baseline
+  generalization_metric: compositional_generalization_ratio
+  generalization_min_delta: null  # TODO: set after baseline variance run
+  proceed_to: E2_structural_routing
