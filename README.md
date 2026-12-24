@@ -2,7 +2,7 @@
 
 **Status: archived (December 2026).** This was a research programme for a language model that learns its own units straight from raw bytes, instead of using a tokenizer. I designed it, scaffolded the first experiment and visualised the architecture, then stopped before training anything. I'm publishing it as it is: the plan, the partial code and what I'd do differently.
 
-**[Open the 3D visualisation](viz/index.html)** (run `python3 -m http.server` in `viz/` and open http://localhost:8000)
+**[Open the 3D visualisation](https://invaderinvalid.github.io/lsm/viz/)** (source: [viz/index.html](viz/index.html))
 
 ## The idea
 
